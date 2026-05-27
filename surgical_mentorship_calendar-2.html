@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surgical Distance Mentorship — Wednesday Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-200: #5DCAA5;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --teal-900: #04342C;
+    --gray-50: #F8F8F6;
+    --gray-100: #F1EFE8;
+    --gray-200: #D3D1C7;
+    --gray-400: #B4B2A9;
+    --gray-600: #5F5E5A;
+    --gray-800: #2C2C2A;
+    --coral-50: #FAECE7;
+    --coral-200: #F0997B;
+    --coral-600: #993C1D;
+    --amber-50: #FAEEDA;
+    --amber-400: #BA7517;
+    --amber-600: #854F0B;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--teal-800);
+    color: white;
+    padding: 2.5rem 3rem 2rem;
+    border-bottom: 4px solid var(--teal-400);
+  }
+
+  header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal-200);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--teal-100);
+  }
+
+  header p.sub {
+    font-size: 13px;
+    color: var(--teal-100);
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  .main-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .main-wrapper { grid-template-columns: 1fr; }
+    header { padding: 1.5rem; }
+  }
+
+  /* CALENDAR */
+  .calendar-section { padding-right: 2rem; }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .month-nav h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--gray-800);
+  }
+
+  .nav-btn {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 6px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: var(--gray-600);
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--teal-50); border-color: var(--teal-400); color: var(--teal-600); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    padding: 0.4rem 0;
+  }
+  .day-header.wed { color: var(--teal-600); }
+
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: default;
+    position: relative;
+    background: white;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    min-height: 52px;
+  }
+
+  .day-cell.empty { background: transparent; border-color: transparent; }
+  .day-cell.past { color: var(--gray-400); background: var(--gray-100); }
+  .day-cell.today {
+    border: 2px solid var(--teal-400);
+    color: var(--teal-800);
+    font-weight: 500;
+  }
+
+  .day-cell.wednesday {
+    background: var(--teal-50);
+    border-color: var(--teal-100);
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--teal-800);
+  }
+  .day-cell.wednesday:hover:not(.past) {
+    background: var(--teal-100);
+    border-color: var(--teal-400);
+    transform: scale(1.04);
+    box-shadow: 0 2px 10px rgba(15,110,86,0.15);
+  }
+
+  .day-cell.wednesday.booked {
+    background: var(--teal-400);
+    border-color: var(--teal-600);
+    color: white;
+  }
+  .day-cell.wednesday.full {
+    background: var(--gray-200);
+    border-color: var(--gray-400);
+    color: var(--gray-600);
+    cursor: not-allowed;
+  }
+
+  .slot-dots {
+    display: flex; gap: 2px; margin-top: 3px;
+  }
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--teal-600);
+    opacity: 0.7;
+  }
+  .day-cell.booked .dot { background: white; }
+  .day-cell.full .dot { background: var(--gray-500); }
+
+  .wed-label {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+    color: var(--teal-600);
+    font-weight: 500;
+  }
+  .day-cell.booked .wed-label { color: rgba(255,255,255,0.8); }
+  .day-cell.full .wed-label { color: var(--gray-400); }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--gray-800);
+  }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    margin-bottom: 0.4rem;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--teal-400);
+    background: white;
+  }
+
+  .selected-date-display {
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 14px;
+    color: var(--teal-800);
+    font-weight: 500;
+  }
+  .selected-date-display span { color: var(--teal-600); font-size: 12px; display: block; margin-bottom: 2px; }
+
+  .btn-book {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--teal-600);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-book:hover { background: var(--teal-800); }
+  .btn-book:disabled { background: var(--gray-400); cursor: not-allowed; }
+
+  /* BOOKINGS LIST */
+  .booking-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .booking-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .booking-date-badge {
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    border-radius: 6px;
+    text-align: center;
+    padding: 4px 8px;
+    min-width: 44px;
+    flex-shrink: 0;
+  }
+  .booking-date-badge .bday { font-size: 16px; font-weight: 500; color: var(--teal-800); line-height: 1; }
+  .booking-date-badge .bmon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal-600); }
+
+  .booking-info .bname { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+  .booking-info .bdetail { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+
+  .btn-remove {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--gray-400);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 4px;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-remove:hover { color: var(--coral-600); }
+
+  .empty-state {
+    text-align: center;
+    padding: 1.5rem 0;
+    color: var(--gray-400);
+    font-size: 13px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-top: 0.75rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .l-open { background: var(--teal-50); border: 1px solid var(--teal-100); }
+  .l-booked { background: var(--teal-400); }
+  .l-full { background: var(--gray-200); border: 1px solid var(--gray-400); }
+  .l-today { border: 2px solid var(--teal-400); background: white; }
+
+  .slots-indicator {
+    font-size: 11px;
+    color: var(--gray-600);
+    margin-top: 0.5rem;
+    text-align: right;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--teal-800);
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">ACE Global Honduran Program</div>
+  <h1>Distance Surgical<br><em>Mentorship</em></h1>
+  <p class="sub">Reserve your Wednesday slot for live surgical guidance. Each session is limited to 1 attending.</p>
+</header>
+
+<div class="main-wrapper">
+  <div class="calendar-section">
+    <div class="month-nav">
+      <button class="nav-btn" id="prev-month" aria-label="Previous month">&#8592;</button>
+      <h2 id="month-title"></h2>
+      <button class="nav-btn" id="next-month" aria-label="Next month">&#8594;</button>
+    </div>
+
+    <div class="cal-grid" id="cal-grid">
+      <div class="day-header">Sun</div>
+      <div class="day-header">Mon</div>
+      <div class="day-header">Tue</div>
+      <div class="day-header wed">Wed</div>
+      <div class="day-header">Thu</div>
+      <div class="day-header">Fri</div>
+      <div class="day-header">Sat</div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot l-open"></div>Open Wednesday</div>
+      <div class="legend-item"><div class="legend-dot l-full"></div>Full (1/1)</div>
+      <div class="legend-item"><div class="legend-dot l-today"></div>Today</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card" id="booking-form-card">
+      <h3>Book a Session</h3>
+      <div id="no-date-msg" style="font-size:13px; color:var(--gray-600); text-align:center; padding:1rem 0;">
+        ← Select a Wednesday<br>on the calendar
+      </div>
+      <div id="booking-form" style="display:none;">
+        <div class="selected-date-display">
+          <span>Selected session date</span>
+          <span id="selected-date-text">—</span>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="f-name" placeholder="Dr. Nombre Apellido" />
+        </div>
+        <div class="form-group">
+          <label>Institution</label>
+          <input type="text" id="f-institution" placeholder="Hospital / Clinic" />
+        </div>
+        <div class="form-group">
+          <label>Specialty Focus</label>
+          <select id="f-specialty">
+            <option value="">— Select —</option>
+            <option>Cataract Surgery</option>
+            <option>Vitreoretinal</option>
+            <option>Glaucoma</option>
+            <option>Cornea / Refractive</option>
+            <option>Oculoplastics</option>
+            <option>Pediatric Ophthalmology</option>
+            <option>Strabismus</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="slots-indicator" id="slots-indicator"></div>
+        <button class="btn-book" id="btn-book" style="margin-top:0.75rem;">Confirm Booking</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Upcoming Bookings</h3>
+      <div id="bookings-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MAX_SLOTS = 1;
+const STORAGE_KEY = 'surg_mentor_bookings_v2';
+
+let currentDate = new Date();
+let viewYear = currentDate.getFullYear();
+let viewMonth = currentDate.getMonth();
+let selectedWed = null;
+
+function loadBookings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveBookings(b) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(b));
+}
+
+function dateKey(y, m, d) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+function formatDateLong(y, m, d) {
+  return new Date(y, m, d).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function renderCalendar() {
+  const bookings = loadBookings();
+  const grid = document.getElementById('cal-grid');
+  const oldCells = grid.querySelectorAll('.day-cell');
+  oldCells.forEach(c => c.remove());
+
+  const today = new Date();
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+
+  document.getElementById('month-title').textContent =
+    new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
+
+  for (let i = 0; i < firstDay; i++) {
+    const e = document.createElement('div');
+    e.className = 'day-cell empty';
+    grid.appendChild(e);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    const cellDate = new Date(viewYear, viewMonth, d);
+    const isWed = cellDate.getDay() === 3;
+    const isToday = cellDate.toDateString() === today.toDateString();
+    const isPast = cellDate < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const key = dateKey(viewYear, viewMonth, d);
+    const slots = bookings[key] || [];
+    const slotCount = slots.length;
+
+    let html = `<span>${d}</span>`;
+
+    if (isWed) {
+      cell.classList.add('wednesday');
+      if (isPast) cell.classList.add('past');
+      else if (slotCount >= MAX_SLOTS) cell.classList.add('full');
+      else if (slotCount > 0) cell.classList.add('booked');
+
+      const dotsHtml = Array.from({length: slotCount}, () => '<div class="dot"></div>').join('');
+      html += `<div class="slot-dots">${dotsHtml}</div>`;
+      html += `<div class="wed-label">${slotCount}/${MAX_SLOTS}</div>`;
+
+      if (!isPast && slotCount < MAX_SLOTS) {
+        cell.addEventListener('click', () => selectWednesday(viewYear, viewMonth, d));
+      }
+    }
+
+    if (isToday) cell.classList.add('today');
+
+    cell.innerHTML = html;
+    grid.appendChild(cell);
+  }
+}
+
+function selectWednesday(y, m, d) {
+  selectedWed = { y, m, d };
+  const key = dateKey(y, m, d);
+  const bookings = loadBookings();
+  const slots = bookings[key] || [];
+  const remaining = MAX_SLOTS - slots.length;
+
+  document.getElementById('no-date-msg').style.display = 'none';
+  document.getElementById('booking-form').style.display = 'block';
+  document.getElementById('selected-date-text').textContent = formatDateLong(y, m, d);
+  document.getElementById('slots-indicator').textContent = `${remaining} slot${remaining !== 1 ? 's' : ''} remaining`;
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-institution').value = '';
+  document.getElementById('f-specialty').value = '';
+}
+
+function addBooking() {
+  if (!selectedWed) return;
+  const name = document.getElementById('f-name').value.trim();
+  const institution = document.getElementById('f-institution').value.trim();
+  const specialty = document.getElementById('f-specialty').value;
+
+  if (!name || !institution || !specialty) {
+    showToast('Please fill in all fields.');
+    return;
+  }
+
+  const { y, m, d } = selectedWed;
+  const key = dateKey(y, m, d);
+  const bookings = loadBookings();
+  if (!bookings[key]) bookings[key] = [];
+  if (bookings[key].length >= MAX_SLOTS) {
+    showToast('This session is full.');
+    return;
+  }
+
+  bookings[key].push({ name, institution, specialty, id: Date.now() });
+  saveBookings(bookings);
+  renderCalendar();
+  renderBookingsList();
+
+  const remaining = MAX_SLOTS - bookings[key].length;
+  if (remaining === 0) {
+    document.getElementById('booking-form').style.display = 'none';
+    document.getElementById('no-date-msg').style.display = 'block';
+    document.getElementById('no-date-msg').textContent = 'Session now full. Choose another Wednesday.';
+  } else {
+    document.getElementById('slots-indicator').textContent = `${remaining} slot${remaining !== 1 ? 's' : ''} remaining`;
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-institution').value = '';
+    document.getElementById('f-specialty').value = '';
+  }
+
+  showToast(`✓ Booked for ${new Date(y, m, d).toLocaleDateString('en-US', {month:'short', day:'numeric'})}`);
+}
+
+function renderBookingsList() {
+  const bookings = loadBookings();
+  const container = document.getElementById('bookings-list');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const upcoming = [];
+  Object.entries(bookings).forEach(([key, slots]) => {
+    const [y, mo, d] = key.split('-').map(Number);
+    const dt = new Date(y, mo-1, d);
+    if (dt >= today) slots.forEach(s => upcoming.push({ ...s, key, dt, d, mo: mo-1, y }));
+  });
+  upcoming.sort((a, b) => a.dt - b.dt);
+
+  if (upcoming.length === 0) {
+    container.innerHTML = '<div class="empty-state">No upcoming bookings yet.<br>Select a Wednesday to get started.</div>';
+    return;
+  }
+
+  container.innerHTML = upcoming.map(b => {
+    const mon = b.dt.toLocaleDateString('en-US', { month:'short' });
+    return `
+    <div class="booking-item">
+      <div class="booking-date-badge">
+        <div class="bday">${b.d}</div>
+        <div class="bmon">${mon}</div>
+      </div>
+      <div class="booking-info">
+        <div class="bname">${escHtml(b.name)}</div>
+        <div class="bdetail">${escHtml(b.institution)} · ${escHtml(b.specialty)}</div>
+      </div>
+      <button class="btn-remove" title="Remove booking" onclick="removeBooking('${b.key}', ${b.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeBooking(key, id) {
+  const bookings = loadBookings();
+  if (bookings[key]) {
+    bookings[key] = bookings[key].filter(s => s.id !== id);
+    if (bookings[key].length === 0) delete bookings[key];
+  }
+  saveBookings(bookings);
+  renderCalendar();
+  renderBookingsList();
+  showToast('Booking removed.');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.getElementById('prev-month').addEventListener('click', () => {
+  viewMonth--;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  renderCalendar();
+});
+
+document.getElementById('next-month').addEventListener('click', () => {
+  viewMonth++;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  renderCalendar();
+});
+
+document.getElementById('btn-book').addEventListener('click', addBooking);
+
+renderCalendar();
+renderBookingsList();
+</script>
+</body>
+</html>
